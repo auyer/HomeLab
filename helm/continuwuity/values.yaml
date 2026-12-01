@@ -1,6 +1,6 @@
 image:
   repository: forgejo.ellis.link/continuwuation/continuwuity
-  tag: v26.9.3-maxperf
+  tag: v26.11.0-maxperf
   pullPolicy: IfNotPresent
 
 persistence:
