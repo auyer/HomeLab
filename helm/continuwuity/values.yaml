@@ -1,6 +1,6 @@
 image:
   repository: forgejo.ellis.link/continuwuation/continuwuity
-  tag: v26.11.0-maxperf
+  tag: v26.11.1-maxperf
   pullPolicy: IfNotPresent
 
 persistence:
@@ -65,6 +65,7 @@ config:
     # 3 - Ipv4AndIpv6 (Query for A and AAAA records in parallel, uses whatever
     # returns a successful response first)
     ip_lookup_strategy = 3
+    max_request_size = 500000000
     allow_registration = false
     trusted_servers = ["matrix.debian.social","matrix.org"]
     query_trusted_key_servers_first = true
