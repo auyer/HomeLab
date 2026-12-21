@@ -1,6 +1,7 @@
 # docker-compose.yaml
 services:
   traefik:
+    # renovate: datasource=docker depName=traefik
     image: traefik:v3.7
     network_mode: host
     environment:

@@ -1,5 +1,6 @@
 image:
   repository: navidrome/navidrome
+  # renovate: datasource=docker depName=navidrome/navidrome
   tag: 0.65.0
   pullPolicy: IfNotPresent
 

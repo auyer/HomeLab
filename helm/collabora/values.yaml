@@ -474,7 +474,8 @@ collabora-online:
     # passes restrictive pod security such as OpenShift restricted-v2 unchanged.
     image:
       repository: nginxinc/nginx-unprivileged
-      tag: stable
+      # renovate: datasource=docker depName=nginxinc/nginx-unprivileged
+      tag: "1.31"
       pullPolicy: IfNotPresent
 
     replicaCount: 1

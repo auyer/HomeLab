@@ -26,7 +26,8 @@ services:
         restart: unless-stopped
 
     anubis:
-        image: ghcr.io/techarohq/anubis:latest
+        # renovate: datasource=docker depName=ghcr.io/techarohq/anubis
+        image: ghcr.io/techarohq/anubis:v1.13.0
         environment:
           BIND: ":8080"
           DIFFICULTY: "5"
