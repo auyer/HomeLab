@@ -21,7 +21,8 @@ services:
 {% endfor %}
         --agree-tos \
         --non-interactive \
-        --keep-until-expiring
+        --keep-until-expiring \
+        --deploy-hook "chgrp -R {{access_user}} /etc/letsencrypt && chmod -R g+rX /etc/letsencrypt"
 
         trap exit TERM;
         while :; do
