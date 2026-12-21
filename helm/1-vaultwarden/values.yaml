@@ -1,7 +1,7 @@
 image:
   repository: vaultwarden/server
   # renovate: datasource=docker depName=vaultwarden/server
-  tag: "1.37.1-alpine"
+  tag: "1.38.0-alpine"
   pullPolicy: IfNotPresent
 
 replicaCount: 1
