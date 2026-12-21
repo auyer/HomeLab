@@ -1,3 +1,4 @@
+# renovate: datasource=github-releases depName=bitnami-labs/sealed-secrets extractVersion=^v(?<version>\d+\.\d+\.\d+)$
 KUBESEAL_VERSION=0.41.2
 
 # I wish this was a helm chart ;P

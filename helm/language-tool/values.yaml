@@ -1,5 +1,6 @@
 image:
   repository: erikvl87/languagetool
+  # renovate: datasource=docker depName=erikvl87/languagetool
   tag: "6.8"
   pullPolicy: IfNotPresent
 

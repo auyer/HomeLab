@@ -1,6 +1,7 @@
 services:
   certbot:
-    image: docker.io/certbot/dns-cloudflare
+    # renovate: datasource=docker depName=docker.io/certbot/dns-cloudflare
+    image: docker.io/certbot/dns-cloudflare:v5.12.1
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
       - ./cloudflare.ini:/cloudflare.ini:ro

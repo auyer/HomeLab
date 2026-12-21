@@ -1,7 +1,7 @@
 image:
   repository: ghcr.io/new-usemame/calibre-web-nextgen
-  # :latest tracks the newest release; pin a version tag (e.g. v4.0.86) for production.
-  tag: latest
+  # renovate: datasource=docker depName=ghcr.io/new-usemame/calibre-web-nextgen
+  tag: v4.0.21
   pullPolicy: IfNotPresent
 
 replicaCount: 1

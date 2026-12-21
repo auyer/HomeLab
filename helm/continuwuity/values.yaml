@@ -1,5 +1,6 @@
 image:
   repository: forgejo.ellis.link/continuwuation/continuwuity
+  # renovate: datasource=docker depName=forgejo.ellis.link/continuwuation/continuwuity versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-maxperf$
   tag: v26.11.1-maxperf
   pullPolicy: IfNotPresent
 

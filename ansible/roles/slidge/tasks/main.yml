@@ -15,7 +15,8 @@
 - name: Create and run Matridge container
   containers.podman.podman_container:
     name: matridge
-    image: codeberg.org/slidge/matridge:latest
+    # renovate: datasource=docker depName=codeberg.org/slidge/matridge
+    image: codeberg.org/slidge/matridge:v0.6.0
     state: started
     # TODO: add check for non-root user
     # userns: keep-id
