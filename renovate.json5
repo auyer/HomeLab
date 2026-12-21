@@ -1,0 +1,99 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":dependencyDashboard",
+  ],
+  // Only these managers run. The built-in helm-values and docker-compose
+  // managers are intentionally left off so that nothing is tracked unless we
+  // asked for it: Helm chart dependencies via helmv3, and everything else via
+  // explicit "# renovate:" comments read by the custom regex manager.
+  enabledManagers: [
+    "helmv3",
+    "custom.regex",
+    "git-submodules",
+  ],
+  // The k3s-ansible submodule is tracked as a whole (its checked-out files are
+  // in ignorePaths). git-submodules is off by default, so enable it.
+  "git-submodules": {
+    enabled: true,
+  },
+  customManagers: [
+    {
+      // Comment-driven image/version tracking. A "# renovate:" line names the
+      // datasource and depName (and optionally versioning/extractVersion); the
+      // next line carries the version, as either:
+      //   tag: <v>        /  image: <repo>:<v>   (YAML)
+      //   NAME=<v>        /  NAME: <v>            (env / inventory / make)
+      // This one manager covers Helm values & templates, Compose & env .j2
+      // templates, Ansible task files, the k3s inventory and Makefiles.
+      customType: "regex",
+      managerFilePatterns: [
+        "/(^|/)values\\.yaml$/",
+        "/(^|/)templates/.+\\.ya?ml$/",
+        "/(^|/).*compose.*\\.ya?ml(\\.j2)?$/",
+        "/(^|/)\\.env\\.j2$/",
+        "/(^|/)tasks/.+\\.ya?ml$/",
+        "/(^|/)inventory\\.ya?ml$/",
+        "/(^|/)Makefile$/",
+      ],
+      matchStrings: [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*[A-Za-z0-9_.-]+\\s*[:=]\\s*[\"']?(?:[^\\s:\"']+:)?(?<currentValue>[^\\s\"'@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
+      ],
+      // Fall back to docker datasource's default versioning unless overridden.
+      datasourceTemplate: "{{{datasource}}}",
+    },
+  ],
+  // Vendored upstream copies and the k3s-ansible submodule's own files. The
+  // submodule itself is tracked as a whole by the git-submodules manager;
+  // its checked-out files must not be scanned.
+  ignorePaths: [
+    "appdata/copyparty.old/**",
+    "appdata/copyparty/anubis/**",
+    "helm/team-speak/teamspeak6-compose-reference/**",
+    "k3s/k3s-ansible/**",
+  ],
+  // PR policy: open PRs any time, merge by hand. Group non-major updates by
+  // kind; give majors, k3s and the Renovate image their own PRs.
+  packageRules: [
+    {
+      matchManagers: ["helmv3"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "helm charts (non-major)",
+      addLabels: ["helm"],
+    },
+    {
+      matchDatasources: ["docker"],
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      groupName: "container images (non-major)",
+      addLabels: ["docker"],
+    },
+    {
+      // kubeseal + any future release-tracked infra tool (non-major).
+      matchDatasources: ["github-releases"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "infra tools (non-major)",
+    },
+    {
+      // k3s is cluster-critical: never grouped, always its own PR.
+      matchPackageNames: ["k3s-io/k3s"],
+      groupName: null,
+      addLabels: ["k3s"],
+    },
+    {
+      // The git submodule (k3s-ansible) on its own PR.
+      matchManagers: ["git-submodules"],
+      addLabels: ["submodule"],
+    },
+    {
+      // Renovate updates itself (image pinned in helm/renovate/values.yaml).
+      matchPackageNames: ["renovate/renovate", "ghcr.io/renovatebot/renovate"],
+      groupName: "renovate self-update",
+    },
+    {
+      // Ansible-managed images get an extra label for easy triage.
+      matchFileNames: ["appdata/**", "ansible/**"],
+      addLabels: ["ansible"],
+    },
+  ],
+}
