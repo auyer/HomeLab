@@ -1,0 +1,77 @@
+{{- $root := . -}}
+{{- range $t := .Values.targets }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "renovate.targetName" $t }}
+  labels:
+    {{- include "renovate.labels" $root | nindent 4 }}
+    renovate.target: {{ $t.name }}
+spec:
+  schedule: {{ $t.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ $root.Values.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $root.Values.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: {{ $root.Values.activeDeadlineSeconds }}
+      ttlSecondsAfterFinished: {{ $root.Values.ttlSecondsAfterFinished }}
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            {{- include "renovate.labels" $root | nindent 12 }}
+            renovate.target: {{ $t.name }}
+        spec:
+          restartPolicy: Never
+          securityContext:
+            {{- toYaml $root.Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: renovate
+              image: "{{ $root.Values.image.repository }}:{{ $root.Values.image.tag }}"
+              imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+              securityContext:
+                {{- toYaml $root.Values.securityContext | nindent 16 }}
+              # RENOVATE_TOKEN (the personal access token) comes from here.
+              envFrom:
+                - secretRef:
+                    name: {{ required "targets[].secretName is required" $t.secretName }}
+              env:
+                - name: LOG_LEVEL
+                  value: {{ $root.Values.logLevel | quote }}
+                - name: LOG_FORMAT
+                  value: {{ $root.Values.logFormat | quote }}
+                - name: RENOVATE_CONFIG_FILE
+                  value: /opt/renovate/config.js
+                - name: RENOVATE_BASE_DIR
+                  value: /tmp/renovate
+                {{- if $t.username }}
+                - name: RENOVATE_USERNAME
+                  value: {{ $t.username | quote }}
+                {{- end }}
+                {{- if $t.gitAuthor }}
+                - name: RENOVATE_GIT_AUTHOR
+                  value: {{ $t.gitAuthor | quote }}
+                {{- end }}
+                {{- if $t.githubComTokenSecret }}
+                - name: RENOVATE_GITHUB_COM_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ $t.githubComTokenSecret }}
+                      key: RENOVATE_TOKEN
+                {{- end }}
+              resources:
+                {{- toYaml $root.Values.resources | nindent 16 }}
+              volumeMounts:
+                - name: config
+                  mountPath: /opt/renovate
+                - name: workdir
+                  mountPath: /tmp/renovate
+          volumes:
+            - name: config
+              configMap:
+                name: {{ include "renovate.targetName" $t }}
+            - name: workdir
+              emptyDir: {}
+{{- end }}

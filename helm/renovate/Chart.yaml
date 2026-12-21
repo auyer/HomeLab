@@ -1,0 +1,5 @@
+apiVersion: v2
+name: renovate
+description: "Self-hosted Renovate bot (CronJob per platform target)"
+version: 1.0.0
+type: application
