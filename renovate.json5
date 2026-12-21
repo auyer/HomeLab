@@ -26,7 +26,8 @@
       //   tag: <v>        /  image: <repo>:<v>   (YAML)
       //   NAME=<v>        /  NAME: <v>            (env / inventory / make)
       // This one manager covers Helm values & templates, Compose & env .j2
-      // templates, Ansible task files, the k3s inventory and Makefiles.
+      // templates, Ansible task files, the k3s inventory, Makefiles and the
+      // helper shell script.
       customType: "regex",
       managerFilePatterns: [
         "/(^|/)values\\.yaml$/",
@@ -36,9 +37,12 @@
         "/(^|/)tasks/.+\\.ya?ml$/",
         "/(^|/)inventory\\.ya?ml$/",
         "/(^|/)Makefile$/",
+        "/(^|/)scripts/.+\\.sh$/",
       ],
       matchStrings: [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*[A-Za-z0-9_.-]+\\s*[:=]\\s*[\"']?(?:[^\\s:\"']+:)?(?<currentValue>[^\\s\"'@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
+        // Shell var default: NAME="${NAME:-repo:tag}" (e.g. renovate-local.sh).
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*[A-Za-z0-9_]+=\"\\$\\{[A-Za-z0-9_]+:-[^\\s:\"]+:(?<currentValue>[^\\s\"'@}]+)\\}\"",
       ],
       // Fall back to docker datasource's default versioning unless overridden.
       datasourceTemplate: "{{{datasource}}}",

@@ -1,0 +1,72 @@
+# Self-hosted Renovate. One CronJob + ConfigMap is rendered per entry in
+# `targets`, so a GitHub mirror on Forgejo/GitLab can be added later without
+# touching the templates.
+
+image:
+  repository: renovate/renovate
+  # renovate: datasource=docker depName=renovate/renovate
+  tag: "45.46.0"
+  pullPolicy: IfNotPresent
+
+logLevel: info
+logFormat: json
+
+# Hard stop so a stuck run cannot block the next schedule (Forbid policy).
+activeDeadlineSeconds: 3600
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+ttlSecondsAfterFinished: 86400
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+# Pod/container hardening applied to every target.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 12021
+  fsGroup: 12021
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+# Each target becomes its own CronJob "renovate-<name>".
+#
+#   name          suffix for the CronJob/ConfigMap and the log context
+#   schedule      cron expression (quote it)
+#   platform      renovate platform id (github, forgejo, gitlab, ...)
+#   endpoint      API base URL
+#   repositories  list of "owner/repo" to run against
+#   secretName    Secret (SealedSecret) holding RENOVATE_TOKEN, the personal
+#                 access token for this platform. Loaded with envFrom.
+#   githubComTokenSecret  optional: Secret whose RENOVATE_TOKEN is a github.com
+#                 PAT, exposed as RENOVATE_GITHUB_COM_TOKEN for changelog and
+#                 release lookups. Needed by non-github targets; a github
+#                 target already uses its own token for this.
+#   username / gitAuthor  optional: commit identity. Defaults to the PAT owner.
+targets:
+  - name: github
+    schedule: "5 4 * * *"
+    platform: github
+    endpoint: https://api.github.com/
+    repositories:
+      - auyer/HomeLab
+    secretName: renovate-github
+    # username: "renovate-bot"
+    # gitAuthor: "Renovate Bot <renovate-bot@users.noreply.github.com>"
+
+  # Example mirror target (left commented until the mirror exists):
+  # - name: forgejo
+  #   schedule: "@hourly"
+  #   platform: forgejo
+  #   endpoint: https://git.example.org/api/v1/
+  #   repositories:
+  #     - auyer/HomeLab
+  #   secretName: renovate-forgejo          # RENOVATE_TOKEN for Forgejo
+  #   githubComTokenSecret: renovate-github # github.com lookups
