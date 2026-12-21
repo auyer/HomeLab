@@ -4,6 +4,7 @@
     daemon_reload: true
 
 - name: Restart compose project
+  when: compose_engine == 'podman'
   ansible.builtin.systemd:
     name: compose-{{ compose_project_name }}
     state: restarted

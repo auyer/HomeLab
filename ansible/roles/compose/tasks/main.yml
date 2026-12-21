@@ -123,6 +123,7 @@
   notify: Restart compose project
 
 - name: Deploy systemd compose service unit
+  when: compose_engine == 'podman'
   ansible.builtin.template:
     src: compose.service.j2
     dest: /etc/systemd/system/compose-{{ compose_project_name }}.service
@@ -134,6 +135,7 @@
     - Restart compose project
 
 - name: Enable and start compose systemd service
+  when: compose_engine == 'podman'
   ansible.builtin.systemd:
     name: compose-{{ compose_project_name }}
     state: started
