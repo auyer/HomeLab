@@ -27,7 +27,7 @@ services:
 
     anubis:
         # renovate: datasource=docker depName=ghcr.io/techarohq/anubis
-        image: ghcr.io/techarohq/anubis:v1.13.0
+        image: ghcr.io/techarohq/anubis:v1.29.1
         environment:
           BIND: ":8080"
           DIFFICULTY: "5"

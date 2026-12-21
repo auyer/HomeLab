@@ -2,7 +2,7 @@
 services:
   traefik:
     # renovate: datasource=docker depName=traefik
-    image: traefik:v3.7
+    image: traefik:v3.8
     network_mode: host
     environment:
       - CF_DNS_API_TOKEN={{acme_cloudflare_api_token}}
