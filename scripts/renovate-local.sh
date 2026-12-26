@@ -10,7 +10,7 @@
 set -euo pipefail
 
 # renovate: datasource=docker depName=renovate/renovate
-RENOVATE_IMAGE="${RENOVATE_IMAGE:-renovate/renovate:45.46.0}"
+RENOVATE_IMAGE="${RENOVATE_IMAGE:-renovate/renovate:45.54.3}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Copy the git-tracked working tree (plus new, not-yet-committed files) into a
