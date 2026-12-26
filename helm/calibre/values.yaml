@@ -1,7 +1,7 @@
 image:
   repository: ghcr.io/new-usemame/calibre-web-nextgen
   # renovate: datasource=docker depName=ghcr.io/new-usemame/calibre-web-nextgen
-  tag: v4.1.91
+  tag: v4.1.97
   pullPolicy: IfNotPresent
 
 replicaCount: 1
