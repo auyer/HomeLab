@@ -22,5 +22,23 @@
         mode: "0600"
       when: upstream_dns_servers is defined
 
+- name: Deploy kube-vip API VIP manifest (control-plane nodes only)
+  hosts: server
+  become: true
+  tasks:
+    - name: Create manifests directory
+      ansible.builtin.file:
+        path: /var/lib/rancher/k3s/server/manifests
+        mode: "0700"
+        state: directory
+      when: kube_vip_address is defined
+
+    - name: Template kube-vip DaemonSet + RBAC
+      ansible.builtin.template:
+        src: manifests/kube-vip.yaml.j2
+        dest: /var/lib/rancher/k3s/server/manifests/kube-vip.yaml
+        mode: "0600"
+      when: kube_vip_address is defined
+
 - name: Import k3s cluster playbook
   ansible.builtin.import_playbook: k3s-ansible/playbooks/site.yml

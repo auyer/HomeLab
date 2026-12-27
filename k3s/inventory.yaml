@@ -23,9 +23,32 @@ k3s_cluster:
     ansible_user: debian
     # renovate: datasource=github-releases depName=k3s-io/k3s versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)\+k3s(?<build>\d+)$
     k3s_version: v1.37.4+k3s1
+
+    # kube-vip: HA VIP for the kube-apiserver (control-plane ARP mode).
+    # Deployed as a DaemonSet via k3s auto-deploy manifests (k3s/site.yml).
+    kube_vip_address: "10.255.2.50"
+    # Node NIC that carries the LAN address.
+    kube_vip_interface: "enp1s0"
+    # renovate: datasource=github-releases depName=kube-vip/kube-vip
+    kube_vip_image: "ghcr.io/kube-vip/kube-vip:v1.3.3"
+
     # token: "changeme!"
     # token is sourced from group_vars/k3s_cluster.yml
-    api_endpoint: "{{ hostvars[groups['server'][0]]['ansible_host'] | default(groups['server'][0]) }}"
+    #
+    # API endpoint is the kube-vip VIP (HA). Agents and joining servers reach
+    # the control plane here; the first-server fallback is kept for reference.
+    # api_endpoint (original): "{{ hostvars[groups['server'][0]]['ansible_host'] | default(groups['server'][0]) }}"
+    api_endpoint: "{{ kube_vip_address }}"
+
+    # Explicit TLS SANs so the apiserver cert is valid both by VIP IP and by
+    # the kc.rcpassos.me / .lan names. Merged into /etc/rancher/k3s/config.yaml
+    # by the role (and this satisfies the role's tls-san detection, so the
+    # api_endpoint is not double-added).
+    server_config_yaml: |
+      tls-san:
+        - "10.255.2.50"
+        - "kc.rcpassos.me"
+        - "kc.rcpassos.lan"
 
     # Optional vars
     # extra_server_args: "--tls-san {{ api_endpoint }}"
