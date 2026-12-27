@@ -1,0 +1,32 @@
+metallb:
+  # Controller + speaker only. BGP peering and address pools are configured as
+  # CRs in templates/ (see bgp.yaml), applied together by the Makefile.
+  #
+  # BGP backend: the chart default already uses frr-k8s (frrk8s.enabled: true),
+  # the modern replacement for the deprecated in-speaker FRR mode. That is the
+  # BGP implementation we want, so no speaker.frr override is set here.
+  #
+  # No default IP pool here on purpose: pools/advertisements live in the CRs
+  # so they can be reviewed and version-controlled explicitly.
+  crds:
+    enabled: true
+
+# BGP configuration for the ingress LoadBalancer IP(s), rendered as MetalLB
+# CRs by templates/bgp.yaml and peered with the UniFi UCG Max.
+bgp:
+  # The CRs are applied in a second phase (after the webhook is Ready), so they
+  # are gated off in the main chart release and rendered with --set bgp.enabled=true
+  # by the Makefile. See README and Makefile.
+  enabled: false
+  # Pool of IPs MetalLB can hand to LoadBalancer services. Must stay outside
+  # the DHCP range. 10.255.2.49 is pinned by Traefik (and shared with
+  # knot-ssh via metallb.io/allow-shared-ip); .40-.48 are auto-assigned.
+  ingressPool:
+    - "10.255.2.40-10.255.2.49"
+  peer:
+    # UCG Max LAN address (BGP neighbor) and its ASN.
+    address: "10.255.0.1"
+    asn: 64512
+  # ASN the cluster speakers advertise from.
+  localAsn: 64513
+

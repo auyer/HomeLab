@@ -44,11 +44,15 @@ k3s_cluster:
     # the kc.rcpassos.me / .lan names. Merged into /etc/rancher/k3s/config.yaml
     # by the role (and this satisfies the role's tls-san detection, so the
     # api_endpoint is not double-added).
+    #
+    # servicelb (klipper) is disabled so MetalLB owns LoadBalancer services.
     server_config_yaml: |
       tls-san:
         - "10.255.2.50"
         - "kc.rcpassos.me"
         - "kc.rcpassos.lan"
+      disable:
+        - servicelb
 
     # Optional vars
     # extra_server_args: "--tls-san {{ api_endpoint }}"

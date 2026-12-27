@@ -1,0 +1,50 @@
+{{- if .Values.bgp.enabled }}
+---
+# Ingress IP pool: IPs MetalLB may assign to LoadBalancer services.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: ingress
+  namespace: metallb-system
+spec:
+  addresses:
+    {{- range .Values.bgp.ingressPool }}
+    - {{ . | quote }}
+    {{- end }}
+  # Advertised via both L2 (ARP, for same-subnet LAN clients) and BGP
+  # (for traffic routed through the UCG). See the advertisements below.
+  autoAssign: true
+---
+# BGP session to the UniFi UCG Max.
+apiVersion: metallb.io/v1beta2
+kind: BGPPeer
+metadata:
+  name: ucg
+  namespace: metallb-system
+spec:
+  myASN: {{ .Values.bgp.localAsn }}
+  peerASN: {{ .Values.bgp.peer.asn }}
+  peerAddress: {{ .Values.bgp.peer.address | quote }}
+---
+# Advertise the ingress pool over the BGP session (ECMP across nodes).
+apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  name: ingress
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - ingress
+---
+# Answer ARP for the ingress pool. Clients on the LAN subnet (10.255.0.0/22)
+# reach pool IPs by ARP, not through the UCG, so BGP alone cannot serve them.
+# One elected node answers per IP and fails over on node loss.
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: ingress
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - ingress
+{{- end }}

@@ -9,3 +9,13 @@ spec:
     providers:
       kubernetesGateway:
         enabled: true
+    service:
+      type: LoadBalancer
+      # Pin the MetalLB ingress VIP. MetalLB honours this annotation and the
+      # IP must belong to the metallb-system "ingress" IPAddressPool.
+      # allow-shared-ip lets knot-ssh (port 2222) use the same IP; services
+      # sharing an IP need the same key, the same loadBalancerIPs, and
+      # non-overlapping ports.
+      annotations:
+        metallb.io/loadBalancerIPs: "10.255.2.49"
+        metallb.io/allow-shared-ip: "ingress"
