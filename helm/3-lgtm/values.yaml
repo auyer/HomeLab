@@ -692,7 +692,7 @@ lgtm:
           chunks: loki
           ruler: loki-ruler
         s3:
-          endpoint: nas.rcpassos.me:30292
+          endpoint: nas.rcpassos.me:9000
           s3ForcePathStyle: true
           insecure: false
 
@@ -778,7 +778,7 @@ lgtm:
       ingress:
         enabled: true
         annotations:
-          traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+          traefik.ingress.kubernetes.io/router.entrypoints: web
         hosts:
           - host: loki.rcpassos.me
             paths:
