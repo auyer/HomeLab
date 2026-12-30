@@ -1,0 +1,22 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: {{ .Release.Name }}-database
+  namespace: {{ .Release.Namespace }}
+spec:
+  name: immich
+  owner: immich
+  cluster:
+    name: {{ .Release.Name }}-database
+  # immich runs `CREATE EXTENSION IF NOT EXISTS ... CASCADE` as the non-superuser
+  # "immich" role at startup. Pre-create these as superuser here so that call
+  # becomes a no-op instead of failing with "permission denied".
+  extensions:
+    - name: vector
+      ensure: present
+    - name: vchord
+      ensure: present
+    - name: earthdistance
+      ensure: present
+    - name: cube
+      ensure: present

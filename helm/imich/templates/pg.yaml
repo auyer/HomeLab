@@ -1,0 +1,54 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}-database
+  namespace: {{ .Release.Namespace }}
+spec:
+  instances: 1
+  postgresUID: 65534
+  postgresGID: 65534
+
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      # CNPG writes the app credentials to a Secret named <cluster>-app
+      # (i.e. {{ .Release.Name }}-database-app) with these keys:
+      #   username, password, dbname, host, port
+
+  storage:
+    storageClass: nfs
+    size: 1Gi
+
+  # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+
+  primaryUpdateStrategy: unsupervised
+  postgresql:
+    shared_preload_libraries:
+      - "vchord.so"
+
+    # Makes the vchord extension available to the cluster; the extension itself
+    # is created in the immich database by templates/database.yaml.
+    extensions:
+      - name: vchord
+        image:
+          # NOTE: the "-19" suffix must match the PostgreSQL major in `imageName`
+          # above. Renovate keeps the suffix pinned; bump it by hand when the
+          # postgresql image moves to a new major. 
+          #
+          # renovate: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
+
+  # backup:
+  #   barmanObjectStore:
+  #     destinationPath: s3://BUCKET_NAME/path/to/folder
+  #     s3Credentials:
+  #       accessKeyId:
+  #         name: aws-creds
+  #         key: ACCESS_KEY_ID
+  #       secretAccessKey:
+  #         name: aws-creds
+  #         key: ACCESS_SECRET_KEY
+  #     wal:
+  #       compression: gzip
