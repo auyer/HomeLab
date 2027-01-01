@@ -1,7 +1,7 @@
 services:
   uptime-kuma:
     # renovate: datasource=docker depName=docker.io/louislam/uptime-kuma
-    image: docker.io/louislam/uptime-kuma:2.5.13
+    image: docker.io/louislam/uptime-kuma:2.5.14
     container_name: uptime-kuma
     restart: always
     ports:
