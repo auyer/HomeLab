@@ -5,7 +5,7 @@
 image:
   repository: renovate/renovate
   # renovate: datasource=docker depName=renovate/renovate
-  tag: "45.55.1"
+  tag: "45.60.9"
   pullPolicy: IfNotPresent
 
 logLevel: info
